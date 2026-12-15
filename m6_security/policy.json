@@ -1,0 +1,30 @@
+{
+  "_about": "Who may call which tool. allow = call freely (audited); approve = a person must approve each call; deny = never. Anything not listed is denied. Change this file, not the agent code, to change permissions.",
+  "default": "deny",
+  "roles": {
+    "research_agent": {
+      "description": "Agent that helps analysts research companies",
+      "tools": {
+        "search_documents": "allow",
+        "get_financials": "allow",
+        "compute_credit_ratios": "allow",
+        "query_company_graph": "allow",
+        "get_announcements": "allow",
+        "send_alert": "approve",
+        "publish_rating": "deny"
+      },
+      "document_role": "analyst"
+    },
+    "monitoring_agent": {
+      "description": "Early warning agent that runs on a schedule",
+      "tools": {
+        "get_announcements": "allow",
+        "query_company_graph": "allow",
+        "send_alert": "allow",
+        "publish_rating": "deny"
+      },
+      "document_role": "analyst"
+    }
+  },
+  "approvers": ["credit-desk-lead"]
+}

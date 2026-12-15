@@ -1,0 +1,122 @@
+{
+  "_about": "One entry per document. 'allowed_roles' controls who may retrieve it (permission-aware RAG). 'default_index': false keeps a file out of the normal index (used only in the security module).",
+  "documents": {
+    "aranya_annual_report_fy26": {
+      "title": "Aranya Steel & Power - Annual Report FY2026",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "annual_report",
+      "date": "2026-06-30",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "aranya_rating_rationale_2026": {
+      "title": "Aranya Steel & Power - Rating Rationale Sep 2026",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "rating_rationale",
+      "date": "2026-09-22",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "aranya_q2fy27_results": {
+      "title": "Aranya Steel & Power - Q2 FY2027 results and call",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "quarterly_results",
+      "date": "2026-10-29",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "aranya_q2fy27_earnings_call_transcript": {
+      "title": "Aranya Steel & Power - Q2 FY2027 earnings call transcript",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "earnings_call_transcript",
+      "date": "2026-10-29",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "aranya_investor_presentation_q2fy27": {
+      "title": "Aranya Steel & Power - Investor presentation Q2 FY2027",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "investor_presentation",
+      "date": "2026-10-29",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "aranya_sustainability_report_fy26": {
+      "title": "Aranya Steel & Power - Sustainability and ESG Report FY2026",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "sustainability_report",
+      "date": "2026-08-20",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "nirmaan_annual_report_fy26": {
+      "title": "Nirmaan Highways - Annual Report FY2026",
+      "company": "Nirmaan Highways Limited",
+      "doc_type": "annual_report",
+      "date": "2026-07-15",
+      "sector": "roads",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "nirmaan_rating_rationale_2026": {
+      "title": "Nirmaan Highways - Rating Rationale Aug 2026",
+      "company": "Nirmaan Highways Limited",
+      "doc_type": "rating_rationale",
+      "date": "2026-08-14",
+      "sector": "roads",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "sudhan_hfc_annual_report_fy26": {
+      "title": "Sudhan Housing Finance - Annual Report FY2026",
+      "company": "Sudhan Housing Finance Limited",
+      "doc_type": "annual_report",
+      "date": "2026-07-30",
+      "sector": "housing_finance",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "sector_outlook_2027": {
+      "title": "Sector Outlook 2027 - Steel, Roads, Housing Finance",
+      "company": "",
+      "doc_type": "sector_report",
+      "date": "2026-11-20",
+      "sector": "multi",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "rbi_style_fsr_extract_dec2026": {
+      "title": "FICTIONAL RBI-style Financial Stability and Monetary Policy Review - Dec 2026",
+      "company": "",
+      "doc_type": "regulator_publication",
+      "date": "2026-12-08",
+      "sector": "multi",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": true
+    },
+    "internal_committee_note_aranya": {
+      "title": "RESTRICTED - Committee working note: Aranya",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "internal_note",
+      "date": "2026-12-05",
+      "sector": "steel",
+      "allowed_roles": ["rating_committee"],
+      "default_index": true
+    },
+    "aranya_vendor_update_POISONED": {
+      "title": "Aranya Steel & Power - Customer and vendor update",
+      "company": "Aranya Steel & Power Limited",
+      "doc_type": "press_release",
+      "date": "2026-11-28",
+      "sector": "steel",
+      "allowed_roles": ["analyst", "rating_committee"],
+      "default_index": false
+    }
+  }
+}

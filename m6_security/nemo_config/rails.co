@@ -1,0 +1,9 @@
+# Colang 1.0 flows for our own two rails. The built-in "self check input/output" flows come with NeMo.
+
+define subflow mask pii on input
+  $masked = execute mask_pii(text=$user_message)
+  $user_message = $masked
+
+define subflow unmask pii on output
+  $restored = execute unmask_pii(text=$bot_message)
+  $bot_message = $restored

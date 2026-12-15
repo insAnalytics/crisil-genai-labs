@@ -1,0 +1,13 @@
+"""SDK method for {{team}}/{{name}}.
+
+Today, with no SDK change, any team can call it:
+    client.call_capability("{{team}}", "{{name}}", company="Aranya Steel & Power")
+
+For a typed method, paste this function into class CrisilGenAIClient in m8_platform/sdk/crisil_genai_client.py
+(in the same pull request as the router) and add a one-line example to m8_platform/DEVELOPER_GUIDE.md.
+"""
+
+
+def {{name_snake}}(self, company: str, question: str = "") -> dict:
+    """{{team}}/{{name}} v0.1.0: see GET /v1/catalog/capabilities/{{name}} for owner, limits and eval scores."""
+    return self.call_capability("{{team}}", "{{name}}", company=company, question=question)

@@ -1,0 +1,14 @@
+{
+  "_about": "Service level objectives for the credit assistant. Checked by m7_ops/demo4_slo_check.py over a time window.",
+  "window_minutes": 1440,
+  "objectives": {
+    "p95_latency_seconds": {"target": 8.0, "applies_to_tasks": ["rag", "agent", "writing"]},
+    "error_rate_pct": {"target": 2.0},
+    "fallback_rate_pct": {"target": 10.0},
+    "cost_per_rag_answer_inr": {"target": 0.50},
+    "ttft_p95_seconds": {"target": 3.0, "_note": "time to first token of a streamed answer; measured by demo4_slo_check.py --probe N"},
+    "quality_key_fact_coverage": {"target": 0.75, "higher_is_better": true, "_note": "latest golden-set run (runs/eval/latest.json, Demo 5.1); an online quality SLO uses scores on live traces (Module 5, online evaluation)"}
+  },
+  "error_budget": {"_about": "The error-rate SLO as a budget: allowed failed calls in the window = error_rate target x calls. Burn rate = actual error rate / target; above 1 the budget runs out before the window ends.", "freeze_changes_when_used_pct": 100},
+  "on_breach": "Open an incident using m7_ops/incident_runbook.md"
+}

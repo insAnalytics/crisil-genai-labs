@@ -1,0 +1,29 @@
+# Core packages for all labs (Microsoft track). Tested with Python 3.11 on 14 Dec 2026.
+# Preferred:  uv sync     (uses pyproject.toml + uv.lock, exact versions)
+# Without uv:  pip install -r requirements.txt -r requirements-tools.txt
+# This file alone is the core set: what the Module 8 API (App Service, container image) needs.
+# Docling (3.8) and GraphRAG (3.11) are NOT here: each declares its own packages at the top
+# of its file and runs with `uv run --script` (they conflict with this set).
+openai==3.68.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+numpy==2.4.6
+rank-bm25==0.2.2
+pdfplumber==0.11.11
+networkx==3.6.1
+fastapi==0.168.0
+uvicorn==0.56.0
+mcp==2.3.0
+agent-framework-core==1.27.0
+agent-framework-openai==1.18.2
+agent-framework-orchestrations==1.4.2
+tenacity==9.2.1
+# OpenTelemetry (Module 7; the Module 8 API emits spans with it) and Azure Monitor
+opentelemetry-sdk==1.45.3
+opentelemetry-exporter-otlp==1.45.3
+opentelemetry-instrumentation-openai-v2==2.4b0
+azure-monitor-opentelemetry-exporter==1.0.0b61
+opentelemetry-util-genai==1.1b0   # keep below 1.2: see pyproject.toml
+pytest
+requests
+pyyaml==6.0.4   # the platform registries (m1_architecture/registry/*.yaml), read by the API

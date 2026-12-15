@@ -1,0 +1,77 @@
+# The evaluation gate on Azure DevOps (Modules 5 and 8): unit tests -> build the index -> golden-set evaluation ->
+# release gate. The run FAILS if answer quality fell below m5_eval/thresholds.json. Same steps as the GitHub
+# alternative .github/workflows/eval-gate.yml.
+#
+# NOT YET RUN ON AZURE DEVOPS. Written from the Azure Pipelines documentation (December 2026) and checked for YAML
+# syntax only. Run it once on the training ADO repository before the class relies on it.
+#
+# It makes real model calls (index embeddings, answers and the judge: a few cents per run), so it needs model access:
+#   1. Pipelines > Library > + Variable group, name it  crisil-genai-eval  and add:
+#        AZURE_OPENAI_ENDPOINT   the Azure OpenAI endpoint, or the Crisil AI Gateway URL
+#        AZURE_OPENAI_API_KEY    the key (click the lock icon: secret)
+#        AZURE_OPENAI_MODEL      the chat deployment name, e.g. gpt-5-mini
+#      Optional: AZURE_OPENAI_EMBEDDING_DEPLOYMENT (default below), AZURE_OPENAI_API_VERSION.
+#      Better on Crisil's tenant: link the variable group to Azure Key Vault instead of typing the key.
+#   2. Pipelines > New pipeline > Azure Repos Git > the repo > Existing Azure Pipelines YAML file >
+#      /azure-pipelines-eval.yml. On the first run, allow the pipeline to use the variable group when asked.
+#   3. To gate pull requests: Repos > Branches > main > Branch policies > Build validation > add this pipeline.
+#
+# The runner must reach the model endpoint. Microsoft-hosted agents cannot reach a gateway that is only on Crisil's
+# private network: use a self-hosted agent inside the network in that case.
+# Secret variables are not passed to scripts automatically, so each step that calls the model maps them under env:.
+# runs/ is not in git, so CI has no saved baseline: the gate checks the minimum values in m5_eval/thresholds.json.
+
+trigger: none                      # run by hand, or as a Build validation policy on pull requests
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: crisil-genai-eval
+  - name: UV_VERSION
+    value: "0.10.0"
+  - name: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+    value: text-embedding-3-small
+  - name: APP_TEAM
+    value: ci
+  - name: APP_USER
+    value: azure-pipelines
+  - name: LLM_LOG
+    value: "off"
+  - name: PYTHONUNBUFFERED
+    value: "1"
+
+steps:
+  - checkout: self
+  - task: UsePythonVersion@0
+    displayName: Python 3.11
+    inputs:
+      versionSpec: "3.11"
+  - script: |
+      python -m pip install --upgrade pip
+      python -m pip install "uv==$(UV_VERSION)"
+    displayName: Install uv
+  - script: uv sync --locked
+    displayName: Install the locked environment
+  - script: uv run pytest -q tests
+    displayName: Unit tests (no model calls)
+  - script: uv run python m3_rag/demo1_ingest.py
+    displayName: Build the index
+    env:
+      AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+      AZURE_OPENAI_API_KEY: $(AZURE_OPENAI_API_KEY)
+      AZURE_OPENAI_MODEL: $(AZURE_OPENAI_MODEL)
+  - script: uv run python m5_eval/demo1_rag_eval.py --label ci
+    displayName: Golden-set evaluation
+    env:
+      AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+      AZURE_OPENAI_API_KEY: $(AZURE_OPENAI_API_KEY)
+      AZURE_OPENAI_MODEL: $(AZURE_OPENAI_MODEL)
+  - script: uv run python m5_eval/demo4_regression_gate.py
+    displayName: Release gate (fails the run if quality dropped)
+  - task: PublishPipelineArtifact@1
+    displayName: Keep the evaluation report
+    condition: always()
+    inputs:
+      targetPath: runs/eval
+      artifact: eval-report

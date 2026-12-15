@@ -1,0 +1,33 @@
+{
+  "_about": "Tenants of the shared platform (one per team). TEMPLATE ONLY: no real keys here. The trainer runs `python -m m8_platform.service.tenants init` to create m8_platform/tenants.json (git-ignored) with random keys, or sets the environment variable named in key_env for each tenant (App Service: Application settings). capabilities are catalogue names (fnmatch patterns): model-gateway (/v1/chat), filings-search (/v1/ask, /v1/ratios), company-graph (/v1/graph), early-warning-monitor (/v1/alerts), agents (/v1/agents/...), team:* (capabilities teams publish under /v1/<team>/<name>). Which agent a team may call is decided in platform_policy.json. index: 'main' = pooled (one shared index); a team name = bridge (its own index namespace, built with build_index('<team>')). daily_budget_usd counts model cost per UTC day from the traces.",
+  "tenants": [
+    {"id": "t1", "team": "t1", "name": "Platform core (gateway, prompts, catalogue)", "roles": ["analyst"],
+     "rpm": 60, "daily_budget_usd": 2.0, "index": "main",
+     "capabilities": ["model-gateway", "filings-search", "company-graph", "early-warning-monitor", "agents", "team:*"],
+     "key_env": "PLATFORM_KEY_T1", "key": "<set PLATFORM_KEY_T1 or run: python -m m8_platform.service.tenants init>"},
+    {"id": "t2", "team": "t2", "name": "Knowledge (filings retrieval, ingestion)", "roles": ["analyst"],
+     "rpm": 60, "daily_budget_usd": 2.0, "index": "main",
+     "capabilities": ["model-gateway", "filings-search", "company-graph", "agents", "team:*"],
+     "key_env": "PLATFORM_KEY_T2", "key": "<set PLATFORM_KEY_T2>"},
+    {"id": "t3", "team": "t3", "name": "Agents (credit-memo agent, company graph)", "roles": ["analyst"],
+     "rpm": 60, "daily_budget_usd": 3.0, "index": "main",
+     "capabilities": ["model-gateway", "filings-search", "company-graph", "early-warning-monitor", "agents", "team:*"],
+     "key_env": "PLATFORM_KEY_T3", "key": "<set PLATFORM_KEY_T3>"},
+    {"id": "t4", "team": "t4", "name": "Assurance and monitoring (eval, policy, early warning)", "roles": ["analyst"],
+     "rpm": 60, "daily_budget_usd": 2.0, "index": "main",
+     "capabilities": ["model-gateway", "filings-search", "company-graph", "early-warning-monitor", "agents", "team:*"],
+     "key_env": "PLATFORM_KEY_T4", "key": "<set PLATFORM_KEY_T4>"},
+    {"id": "trainer", "team": "trainer", "name": "Trainer (platform admin: sees every team's usage)",
+     "roles": ["admin", "analyst", "rating_committee"], "rpm": 120, "daily_budget_usd": 5.0, "index": "main",
+     "capabilities": ["*"],
+     "key_env": "PLATFORM_KEY_TRAINER", "key": "<set PLATFORM_KEY_TRAINER>"},
+    {"id": "demo-tiny", "team": "demo", "name": "Demo tenant with a tiny budget and rate limit (Module 8 demo 3)",
+     "roles": ["analyst"], "rpm": 3, "daily_budget_usd": 0.00002, "index": "main",
+     "capabilities": ["model-gateway"],
+     "key_env": "PLATFORM_KEY_DEMO", "key": "<set PLATFORM_KEY_DEMO>"},
+    {"id": "platform", "team": "platform", "name": "The platform's own identity when it calls team agents on behalf of a team",
+     "roles": ["platform"], "rpm": 600, "daily_budget_usd": 0, "index": "main",
+     "capabilities": [],
+     "key_env": "PLATFORM_SERVICE_KEY", "key": "<set PLATFORM_SERVICE_KEY>"}
+  ]
+}

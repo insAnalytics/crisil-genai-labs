@@ -1,0 +1,30 @@
+# Tool registry: MCP servers (and plain Python tool sets) with every tool's access and risk level.
+# Risk: low = read public data; medium = sends something to a person; high = changes a rating or a record.
+# Cross-team access to each server is decided in m8_platform/platform_policy.json (section "tools").
+kind: tools
+entries:
+  - name: crisil-filings
+    version: 1.2.0
+    owner: t2
+    description: Filings search with page citations, financials, credit ratios and the company graph, as an MCP server.
+    tags: [mcp, retrieval, filings, graph, read-only]
+    interface: mcp
+    transports: [stdio, streamable-http]
+    command: python m4_agents/demo3_mcp_server.py            # stdio (VS Code, demo 4.3)
+    url: http://127.0.0.1:8001/mcp                            # python m4_agents/demo3_mcp_server.py --http
+    tools:
+      - {name: search_filings, description: "Search filings and rationales with citations", access: read, risk: low}
+      - {name: get_financials, description: "Hand-checked financial figures", access: read, risk: low}
+      - {name: compute_credit_ratios, description: "Ratios computed in code", access: read, risk: low}
+      - {name: query_company_graph, description: "Group structure, guarantees, exposure", access: read, risk: low}
+
+  - name: crisil-actions
+    version: 1.0.0
+    owner: t4
+    description: Actions with side effects (common/tools.py). Not offered over MCP; agents get them only through policy.
+    tags: [actions, write, governed]
+    interface: python
+    tools:
+      - {name: get_announcements, description: "Exchange filings and news feed", access: read, risk: low}
+      - {name: send_alert, description: "Send an alert to an analyst", access: write, risk: medium}
+      - {name: publish_rating, description: "Publish a rating (always denied to agents)", access: write, risk: high}

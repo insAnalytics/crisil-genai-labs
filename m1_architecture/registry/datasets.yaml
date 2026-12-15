@@ -1,0 +1,39 @@
+# Dataset registry: golden sets, indexes and graphs, each with a version, so every evaluation run and every
+# answer can say which data it used. A golden set is owned by the team whose capability it tests.
+kind: datasets
+entries:
+  - name: golden-qa
+    version: 1.0.0
+    owner: t4
+    description: Golden question set for filings search (questions, reference answers, key facts, sources).
+    tags: [golden-set, rag, eval]
+    kind: golden-set
+    path: data/golden/golden_qa.jsonl
+    used_by: [filings-search]
+
+  - name: agent-cases
+    version: 1.0.0
+    owner: t4
+    description: Agent trajectory cases (expected tools and facts) for Module 5 demo 2.
+    tags: [golden-set, agents, eval]
+    kind: golden-set
+    path: m5_eval/agent_cases.json
+    used_by: [credit-memo-agent]
+
+  - name: filings-index-main
+    version: 1.0.0
+    owner: t2
+    description: The shared (pooled) filings index. Its own content version is in indexes/main/manifest.json.
+    tags: [index, retrieval, pooled]
+    kind: index
+    path: indexes/main
+    used_by: [filings-search]
+
+  - name: company-graph
+    version: 1.0.0
+    owner: t3
+    description: Company relationship graph (reference graph, or the one extracted in Module 3).
+    tags: [graph, kg]
+    kind: graph
+    path: data/graph
+    used_by: [company-graph, credit-memo-agent]

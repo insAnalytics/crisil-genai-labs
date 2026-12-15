@@ -1,0 +1,48 @@
+"""Contract tests for {{team}}/{{name}} (no model calls). The pipeline runs them on every pull request.
+
+    pytest -q m8_platform/capabilities/{{folder}}
+"""
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(next((p for p in HERE.parents if (p / "common" / "registry.py").exists()), Path.cwd())))
+_spec = importlib.util.spec_from_file_location("{{folder}}_router", HERE / "router.py")
+router = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(router)
+
+app = FastAPI()
+app.include_router(router.router, prefix=f"/v1/{router.TEAM}/{router.NAME}")
+client = TestClient(app)
+PATH = "/v1/{{team}}/{{name}}"
+
+
+def test_contract_answers_with_the_response_model():
+    r = client.post(PATH, json={"company": "Aranya Steel & Power"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["capability"] == "{{team}}/{{name}}" and body["version"] == router.VERSION
+    assert set(body) >= {"answer", "citations", "company"}
+
+
+def test_contract_rejects_a_bad_request():
+    assert client.post(PATH, json={"company": ""}).status_code == 422
+
+
+def test_golden_set_cases():
+    cases = [json.loads(x) for x in (HERE / "golden_set.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert len(cases) >= 3
+    for case in cases:
+        answer = client.post(PATH, json=case["input"]).json()["answer"]
+        assert all(word in answer for word in case["expect_contains"]), case["id"]
+
+
+def test_catalog_entry_is_valid():
+    from common.registry import CapabilityEntry
+    entry = CapabilityEntry.model_validate(json.loads((HERE / "catalog_entry.json").read_text(encoding="utf-8")))
+    assert entry.owner == "{{team}}" and entry.version == router.VERSION

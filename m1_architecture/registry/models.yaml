@@ -1,0 +1,40 @@
+# Model registry. Which models the platform offers, for which data classes, until when.
+# Publishing: change this file in a pull request; the release check (m8_platform/demo2_release_check.py) validates it.
+# Endpoints and keys are NOT here: they live in .env / Key Vault. Routes (task -> settings) are in common/gateway_config.json.
+kind: models
+entries:
+  - name: gpt-5-mini
+    version: 1.0.0
+    owner: t1
+    description: Default chat model for the course. Reasoning model (temperature fixed at 1, reasoning_effort instead).
+    tags: [chat, reasoning, default]
+    provider: azure-openai
+    kind: chat
+    deployment_env: AZURE_OPENAI_CHAT_DEPLOYMENT
+    default_deployment: gpt-5-mini
+    reasoning: true
+    data_classes: [public, internal]
+    retirement: null          # fill from the Foundry portal (Deployments > retirement date)
+
+  - name: text-embedding-3-small
+    version: 1.0.0
+    owner: t1
+    description: Embedding model for the shared filings index (indexes/main).
+    tags: [embedding, retrieval]
+    provider: azure-openai
+    kind: embedding
+    deployment_env: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+    default_deployment: text-embedding-3-small
+    data_classes: [public, internal]
+
+  - name: open-model-onprem
+    version: 0.1.0
+    owner: t1
+    description: Placeholder for a self-hosted open model (vLLM or Foundry Local) for restricted data. Not deployed in the lab.
+    tags: [chat, self-hosted, siloed]
+    status: draft
+    provider: self-hosted
+    kind: chat
+    deployment_env: SELF_HOSTED_CHAT_DEPLOYMENT
+    default_deployment: llama-3.3-70b-instruct
+    data_classes: [confidential, restricted]

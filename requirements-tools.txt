@@ -1,0 +1,10 @@
+# The tools taught in Modules 3-7 (Microsoft track). Tested with Python 3.11 on 14 Dec 2026.
+# Install together with the core set:  pip install -r requirements.txt -r requirements-tools.txt
+# (uv sync installs them automatically: they are the "tools" group in pyproject.toml)
+llama-index-core==0.14.26
+neo4j==6.4.1
+ragas==0.4.4
+nemoguardrails==0.25.0
+langfuse==5.3.0
+azure-ai-evaluation==1.18.12
+agent-framework-a2a==1.0.0b261112   # M4 demo 4.9: A2A server (A2AExecutor) and client (A2AAgent); pulls a2a-sdk

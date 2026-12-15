@@ -1,0 +1,118 @@
+# Continuous integration on Azure DevOps (Azure Repos + Azure Pipelines): the primary CI path for Crisil (Module 8).
+# The GitHub alternative does the same: .github/workflows/ci.yml and eval-gate.yml.
+#
+# NOT YET RUN ON AZURE DEVOPS. Written from the Azure Pipelines documentation (December 2026) and checked for YAML
+# syntax only. Run it once on the training ADO repository before the class relies on it.
+#
+# What it does. No secrets and no model calls are needed:
+#   stage "test"    install uv, `uv sync --locked`, unit tests, compile every demo, the release check (Module 8 demo 2)
+#   stage "image"   build the API container image; push it to Azure Container Registry only if you switch that on
+# The model-quality gate (golden set + release gate) needs model access, so it is a second pipeline:
+# azure-pipelines-eval.yml.
+#
+# Set up (once):
+#   1. Push this repository to the training repo in Azure Repos (see m8_platform/deploy/DEPLOY.md).
+#   2. Pipelines > New pipeline > Azure Repos Git > pick the repo > Existing Azure Pipelines YAML file >
+#      /azure-pipelines.yml > Run.
+#   3. Pull requests: Azure Repos ignores the `pr:` keyword. To run this pipeline on every pull request, add it as a
+#      Build validation policy: Repos > Branches > main > ... > Branch policies > Build validation.
+#   4. Microsoft-hosted agents (ubuntu-latest) have Docker. On a self-hosted agent inside Crisil's network, the
+#      agent needs Docker and access to pypi.org, github.com, ghcr.io and Docker Hub (or Crisil's mirrors).
+#
+# Pushing the image to Azure Container Registry (optional):
+#   Project settings > Service connections > New > Docker Registry > Azure Container Registry. Then run the pipeline
+#   by hand with "Push the image" ticked and the service connection name filled in, or change the defaults below.
+
+trigger:
+  branches:
+    include: [main]
+
+parameters:
+  - name: pushToAcr
+    displayName: Push the image to Azure Container Registry (needs a Docker registry service connection)
+    type: boolean
+    default: false
+  - name: acrServiceConnection
+    displayName: Name of the Docker registry service connection for your ACR
+    type: string
+    default: crisil-acr            # placeholder: the name you gave the service connection
+  - name: imageRepository
+    displayName: Image repository name
+    type: string
+    default: crisil-genai-api
+
+variables:
+  UV_VERSION: "0.10.0"             # the same uv as .github/workflows and the Dockerfile
+  LLM_LOG: "off"
+  PYTHONUNBUFFERED: "1"
+
+stages:
+  - stage: test
+    displayName: Tests and release check
+    jobs:
+      - job: tests
+        displayName: uv sync, pytest, release check
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+          - task: UsePythonVersion@0
+            displayName: Python 3.11
+            inputs:
+              versionSpec: "3.11"
+          - script: |
+              python -m pip install --upgrade pip
+              python -m pip install "uv==$(UV_VERSION)"
+              uv --version
+            displayName: Install uv
+          - script: uv sync --locked
+            displayName: Install the locked environment (uv sync --locked)
+          - script: uv run pytest -q --junitxml=$(Agent.TempDirectory)/test-results.xml
+            displayName: Unit tests (no model calls, no key needed)
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: $(Agent.TempDirectory)/test-results.xml
+          - script: uv run python -m compileall -q common lab00_setup m1_architecture m2_models m3_rag m4_agents m5_eval m6_security m7_ops m8_platform
+            displayName: Every demo file at least compiles
+          - script: uv run python m8_platform/demo2_release_check.py
+            displayName: Release check (secrets, lock file, Dockerfile, CI files)
+
+  - stage: image
+    displayName: Container image
+    dependsOn: test
+    jobs:
+      - job: build
+        displayName: Build the API image
+        pool:
+          vmImage: ubuntu-latest
+        variables:
+          DOCKER_BUILDKIT: "1"     # the Dockerfile uses a BuildKit cache mount
+        steps:
+          - checkout: self
+          - ${{ if eq(parameters.pushToAcr, false) }}:
+            - task: Docker@2
+              displayName: Build the image (not pushed)
+              inputs:
+                command: build
+                repository: ${{ parameters.imageRepository }}
+                Dockerfile: m8_platform/deploy/Dockerfile
+                buildContext: $(Build.SourcesDirectory)
+                tags: |
+                  $(Build.SourceVersion)
+                  latest
+          - ${{ if eq(parameters.pushToAcr, true) }}:
+            - task: Docker@2
+              displayName: Build the image and push it to Azure Container Registry
+              condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+              inputs:
+                command: buildAndPush
+                containerRegistry: ${{ parameters.acrServiceConnection }}
+                repository: ${{ parameters.imageRepository }}
+                Dockerfile: m8_platform/deploy/Dockerfile
+                buildContext: $(Build.SourcesDirectory)
+                tags: |
+                  $(Build.SourceVersion)
+                  latest

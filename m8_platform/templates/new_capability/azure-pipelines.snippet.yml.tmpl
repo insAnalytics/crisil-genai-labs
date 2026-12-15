@@ -1,0 +1,8 @@
+# {{team}}/{{name}}: add these steps to the test job of azure-pipelines.yml (Azure DevOps), in the same pull
+# request as the capability. A branch policy (Build validation) on main makes them required before merging.
+- script: uv run pytest -q m8_platform/capabilities/{{folder}}
+  displayName: "{{team}}/{{name}}: contract tests and golden-set smoke test"
+- script: uv run python m8_platform/demo2_release_check.py
+  displayName: "Registry and catalogue entries are valid (release check)"
+# Once the capability calls a model: add its golden set to the evaluation pipeline (azure-pipelines-eval.yml,
+# Module 5) so the quality gate runs on every change to the prompt, the model or the index.

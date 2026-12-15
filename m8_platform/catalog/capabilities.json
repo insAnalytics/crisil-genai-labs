@@ -1,0 +1,111 @@
+{
+  "_about": "The shared catalogue of reusable AI capabilities. Each team owns its entries and keeps them current. A capability is listed only after it passes the release gate (Module 5) and the Central AI team approves its autonomy level (Module 6). Owners are the four course teams t1..t4 (capstone: four teams, one platform). Publishing = a pull request that changes this file; m8_platform/demo2_release_check.py validates it with common/registry.py. eval_scores stay empty until a measured run fills them. Models, prompts, tools, agents and datasets are in m1_architecture/registry/.",
+  "capabilities": [
+    {
+      "name": "model-gateway",
+      "version": "1.0.0",
+      "owner": "t1",
+      "interface": "python+rest",
+      "entrypoint": "common/llm.py ; POST /v1/chat",
+      "purpose": "Single door to all models: routing, fallback, cost log, cache",
+      "data": "none",
+      "autonomy": "n/a",
+      "release_gate": "unit tests",
+      "used_by": [
+        "filings-search",
+        "credit-memo-drafter",
+        "early-warning-monitor"
+      ],
+      "tags": [
+        "gateway",
+        "models"
+      ],
+      "eval_scores": {}
+    },
+    {
+      "name": "filings-search",
+      "version": "1.2.0",
+      "owner": "t2",
+      "interface": "mcp+rest",
+      "entrypoint": "m4_agents/demo3_mcp_server.py ; POST /v1/ask",
+      "tools": [
+        "search_documents",
+        "get_financials",
+        "compute_credit_ratios"
+      ],
+      "purpose": "Search filings and rationales; answers carry page citations; role-based filtering",
+      "data": "Public filings and rationales (fictional set in the lab)",
+      "autonomy": "read-only",
+      "release_gate": "m5_eval/demo4_regression_gate.py",
+      "used_by": [
+        "credit-memo-drafter"
+      ],
+      "tags": [
+        "retrieval",
+        "filings",
+        "rag"
+      ],
+      "eval_scores": {}
+    },
+    {
+      "name": "company-graph",
+      "version": "1.0.0",
+      "owner": "t3",
+      "interface": "mcp",
+      "entrypoint": "m4_agents/demo3_mcp_server.py",
+      "tools": [
+        "query_company_graph"
+      ],
+      "purpose": "Group structure, guarantees, shared directors, exposure if an entity defaults",
+      "data": "Extracted from filings; every edge cites its page",
+      "autonomy": "read-only",
+      "release_gate": "m5_eval/demo3_kg_extraction_eval.py",
+      "used_by": [
+        "credit-memo-drafter",
+        "early-warning-monitor"
+      ],
+      "tags": [
+        "graph",
+        "kg"
+      ],
+      "eval_scores": {}
+    },
+    {
+      "name": "credit-memo-drafter",
+      "version": "0.9.0",
+      "owner": "t3",
+      "interface": "python",
+      "entrypoint": "m4_agents/demo4_credit_memo_workflow.py",
+      "purpose": "Four-step workflow drafting a credit memo; analyst approves before release",
+      "data": "Uses filings-search, company-graph, ratio tool",
+      "autonomy": "draft-only, human approval required",
+      "release_gate": "m5_eval/demo2_agent_trajectory_eval.py",
+      "used_by": [
+        "credit-memo-agent"
+      ],
+      "tags": [
+        "credit",
+        "memo",
+        "workflow"
+      ],
+      "eval_scores": {}
+    },
+    {
+      "name": "early-warning-monitor",
+      "version": "0.5.0",
+      "owner": "t4",
+      "interface": "rest",
+      "entrypoint": "m4_agents/demo6_early_warning_agent.py ; GET /v1/alerts",
+      "purpose": "Classifies new announcements, finds affected group companies, raises alerts",
+      "data": "Exchange filings and news feed",
+      "autonomy": "alerts automatic; escalation needs analyst acknowledgement",
+      "release_gate": "pending",
+      "used_by": [],
+      "tags": [
+        "monitoring",
+        "alerts"
+      ],
+      "eval_scores": {}
+    }
+  ]
+}

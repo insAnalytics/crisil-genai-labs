@@ -1,0 +1,18 @@
+{
+  "_about": "Hand-checked figures (Rs crore unless stated), typed from the source documents. Used as the answer key for extraction (Module 2) and as the data source for the ratio tool (Module 4). Ratios are always computed in code from these numbers, never by the model.",
+  "Aranya Steel & Power Limited": {
+    "FY2024": {"revenue": 8420, "ebitda": 1180, "depreciation": 310, "finance_cost": 290, "pbt": 580, "pat": 435, "total_debt": 2900, "cash": 420, "net_worth": 3850, "acceptances": null},
+    "FY2025": {"revenue": 9150, "ebitda": 1245, "depreciation": 335, "finance_cost": 335, "pbt": 575, "pat": 431, "total_debt": 3600, "cash": 380, "net_worth": 4180, "acceptances": 310},
+    "FY2026": {"revenue": 9880, "ebitda": 1090, "depreciation": 360, "finance_cost": 410, "pbt": 320, "pat": 240, "total_debt": 4450, "cash": 310, "net_worth": 4320, "acceptances": 520}
+  },
+  "Nirmaan Highways Limited": {
+    "FY2024": {"revenue": 1420, "ebitda": 900, "finance_cost": 590, "total_debt": 6700, "cash": 450, "net_worth": 2100, "dscr": 1.22},
+    "FY2025": {"revenue": 1530, "ebitda": 975, "finance_cost": 600, "total_debt": 6800, "cash": 520, "net_worth": 2240, "dscr": 1.25},
+    "FY2026": {"revenue": 1640, "ebitda": 1050, "finance_cost": 610, "total_debt": 6900, "cash": 610, "net_worth": 2390, "dscr": 1.28}
+  },
+  "Sudhan Housing Finance Limited": {
+    "FY2024": {"aum": 9850, "gnpa_pct": 1.8, "nnpa_pct": 0.9, "car_pct": 20.1, "pat": 168, "total_debt": 7600, "net_worth": 1850},
+    "FY2025": {"aum": 11200, "gnpa_pct": 2.1, "nnpa_pct": 1.1, "car_pct": 19.4, "pat": 182, "total_debt": 8700, "net_worth": 2030},
+    "FY2026": {"aum": 12400, "gnpa_pct": 2.9, "nnpa_pct": 1.6, "car_pct": 18.6, "pat": 171, "total_debt": 9800, "net_worth": 2190}
+  }
+}

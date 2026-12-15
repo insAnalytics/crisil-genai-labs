@@ -1,0 +1,19 @@
+{
+  "_about": "Routing policy for the model gateway. Each task names its settings and the order of endpoints to try. 'model' is a deployment name; leave it out to use the endpoint's chat deployment from .env. temperature and max_tokens apply to classic chat models (gpt-4o-mini). Reasoning models (gpt-5-mini) accept only temperature 1, so for them the gateway sends temperature 1, max_completion_tokens = max_tokens + a reserve for reasoning, and reasoning_effort (minimal = fastest and cheapest, then low, medium, high). On Crisil's tenant, add more deployments here without changing any code.",
+  "routes": {
+    "default":        {"endpoints": ["primary", "secondary"], "temperature": 0.2, "max_tokens": 800, "reasoning_effort": "low"},
+    "extraction":     {"endpoints": ["primary", "secondary"], "temperature": 0.0, "max_tokens": 700, "reasoning_effort": "minimal"},
+    "classification": {"endpoints": ["primary", "secondary"], "temperature": 0.0, "max_tokens": 300, "reasoning_effort": "minimal"},
+    "judge":          {"endpoints": ["primary", "secondary"], "temperature": 0.0, "max_tokens": 400, "reasoning_effort": "low"},
+    "rag":            {"endpoints": ["primary", "secondary"], "temperature": 0.0, "max_tokens": 700, "reasoning_effort": "low"},
+    "agent":          {"endpoints": ["primary", "secondary"], "temperature": 0.0, "max_tokens": 900, "reasoning_effort": "low"},
+    "writing":        {"endpoints": ["primary", "secondary"], "temperature": 0.3, "max_tokens": 1400, "reasoning_effort": "low"}
+  },
+  "prices_usd_per_1m_tokens": {
+    "_note": "List prices (USD per 1M tokens, Global Standard) when this repo was written. Reasoning tokens are billed as output. Check the Azure pricing page and update.",
+    "gpt-5-mini": {"input": 0.25, "output": 2.0},
+    "gpt-4o-mini": {"input": 0.15, "output": 0.6},
+    "text-embedding-3-small": {"input": 0.02, "output": 0.0},
+    "_fallback": {"input": 0.25, "output": 2.0}
+  }
+}

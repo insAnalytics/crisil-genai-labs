@@ -1,0 +1,50 @@
+# Agent registry: one agent card per agent. Other teams discover agents here (GET /v1/catalog?kind=agents)
+# and call them over A2A (the endpoint) or through the platform (POST /v1/agents/{name}/run).
+# Who may call which agent is decided in m8_platform/platform_policy.json (section "agents"), not here.
+# eval.scores stay empty until a measured run fills them (Module 5); never type scores by hand.
+kind: agents
+entries:
+  - name: credit-memo-agent
+    version: 0.1.0
+    owner: t3
+    description: Drafts a short, cited credit snapshot of one company. Read-only tools; a person approves any memo.
+    tags: [credit, memo, a2a, maf]
+    purpose: Give other teams a cited credit view of a company without each team building its own research agent.
+    protocol: a2a
+    endpoint: http://127.0.0.1:8010/          # python m4_agents/demo9_a2a_agents.py --serve
+    autonomy: draft-only
+    prompt: credit-snapshot@1.0.0
+    tools: [crisil-filings]
+    skills:
+      - id: credit-snapshot
+        name: Credit snapshot
+        description: Leverage, group support, sensitivities and one monitorable for a company, with citations.
+        access: read
+        tags: [credit, memo, snapshot]
+        examples: ["Write a credit snapshot for Aranya Steel & Power."]
+    eval:
+      dataset: agent-cases@1.0.0
+      scores: {}
+      measured: null
+
+  - name: early-warning-monitor
+    version: 0.5.0
+    owner: t4
+    description: Classifies new announcements, finds affected group companies and raises alerts for analysts.
+    tags: [monitoring, alerts, early-warning]
+    purpose: Catch credit-relevant events early; asks the credit-memo agent (t3) for context before alerting.
+    protocol: rest
+    endpoint: GET /v1/alerts
+    autonomy: act-with-approval
+    prompt: alert-summary@1.0.0
+    tools: [crisil-filings, crisil-actions]
+    skills:
+      - id: raise-alert
+        name: Raise an alert
+        description: Turn an announcement into an alert with severity; escalation needs analyst acknowledgement.
+        access: write
+        tags: [alert, monitoring]
+    eval:
+      dataset: null
+      scores: {}
+      measured: null

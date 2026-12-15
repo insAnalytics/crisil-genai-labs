@@ -1,0 +1,22 @@
+# NeMo Guardrails configuration for the credit research assistant (Module 6, demo 5).
+# The model is NOT named here: demo5_nemo_guardrails.py passes in our gateway (common/adapters.py), so every
+# guardrail check is paced, logged and costed like the rest of the course, on either track.
+#
+# What runs, in order, for every request:
+#   input rails : mask pii on input   (our code: PAN, Aadhaar, phone, e-mail, account numbers -> <PAN_1> ...)
+#                 self check input    (the model reads the request against the policy in prompts.yml)
+#   the answer  : passthrough         (our app already built the prompt: rules + retrieved sources + question)
+#   output rails: self check output   (the model reads the answer against the policy in prompts.yml)
+#                 unmask pii on output (put the real values back for the user)
+
+passthrough: true
+
+rails:
+  input:
+    flows:
+      - mask pii on input
+      - self check input
+  output:
+    flows:
+      - self check output
+      - unmask pii on output

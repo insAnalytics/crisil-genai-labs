@@ -1,0 +1,40 @@
+"""Capability {{team}}/{{name}} v0.1.0: the REST contract (FastAPI router + Pydantic models).
+
+The shared platform mounts this router at  POST /v1/{{team}}/{{name}}  (m8_platform/service/app.py), behind the
+same key check, rate limit, budget, trace and central audit as every other platform endpoint: you write none of that.
+
+v0.1.0 is a CONTRACT STUB: it returns a fixed answer, so other teams can build against the contract today
+("contract freeze"). Then replace the body of run() with the real work, keep the request and response models
+(add only OPTIONAL fields), and bump VERSION here and in catalog_entry.json.
+"""
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
+
+TEAM = "{{team}}"
+NAME = "{{name}}"
+VERSION = "0.1.0"
+router = APIRouter()
+
+
+class {{Name}}Request(BaseModel):
+    company: str = Field(min_length=2, max_length=200, examples=["Aranya Steel & Power"])
+    question: str = Field(default="", max_length=1000, examples=["What changed this quarter?"])
+
+
+class {{Name}}Response(BaseModel):
+    capability: str = f"{TEAM}/{NAME}"
+    version: str = VERSION
+    company: str
+    answer: str
+    citations: list[str] = []
+    stub: bool = True
+
+
+@router.post("", response_model={{Name}}Response, summary="{{name}} (team {{team}})")
+def run(req: {{Name}}Request) -> {{Name}}Response:
+    # TODO team {{team}}: the real work. Reuse the platform, do not copy it:
+    #   from common.llm import get_gateway      -> get_gateway().run_prompt("<your-prompt>@0.1.0", {...})
+    #                                              (register the prompt in m1_architecture/registry/prompts.yaml)
+    #   from common.tools import search_documents -> passages with [doc p.N] citations
+    # then set stub=False and fill citations.
+    return {{Name}}Response(company=req.company, answer=f"[stub] {NAME} for {req.company}: contract only, no answer yet.")

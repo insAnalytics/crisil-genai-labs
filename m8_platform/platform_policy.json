@@ -1,0 +1,28 @@
+{
+  "_about": "Cross-team policy of the shared platform: which caller TEAM may use which team's agent or tool server, and how. Levels: deny < read < write. read = ask questions and get drafts back; write = also trigger skills or tools that change something (registry: skill/tool 'access'). The owner team always has write. '*' = any team. Anything not listed is denied. Module 6's m6_security/policy.json stays the per-agent tool policy INSIDE one application; this file is the layer between teams. Change permissions here by pull request, not in agent code.",
+  "default": "deny",
+  "agents": {
+    "credit-memo-agent": {
+      "owner": "t3",
+      "callers": {"t4": "read", "t1": "read", "trainer": "write", "t2": "deny"},
+      "why": "t4's early-warning monitor needs credit context (read-only). t2 builds retrieval, not credit views: denied until a use case is approved."
+    },
+    "early-warning-monitor": {
+      "owner": "t4",
+      "callers": {"t3": "read", "trainer": "write"},
+      "why": "t3 may read alerts to enrich memos; only t4 and the trainer may raise them."
+    }
+  },
+  "tools": {
+    "crisil-filings": {
+      "owner": "t2",
+      "callers": {"*": "read"},
+      "why": "Public filings, read-only tools: every team may use them."
+    },
+    "crisil-actions": {
+      "owner": "t4",
+      "callers": {"trainer": "write"},
+      "why": "Side effects (alerts, ratings). Only the owner, and the trainer for demos."
+    }
+  }
+}

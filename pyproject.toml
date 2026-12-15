@@ -1,0 +1,73 @@
+[project]
+name = "crisil-genai-labs"
+version = "1.0.0"
+description = "GenAI Mastery Program for Crisil, Microsoft track: hands-on demos (Azure OpenAI + open-source tools, fictional data)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+# Same pins as requirements.txt (tested with Python 3.11 on 13 Dec 2026). Keep the two files in step.
+dependencies = [
+    "openai==3.68.0",
+    "agent-framework-core==1.27.0",
+    "agent-framework-openai==1.18.2",
+    "agent-framework-orchestrations==1.4.2",
+    "tenacity==9.2.1",
+    "python-dotenv==1.2.4",
+    "pydantic==2.14.4",
+    "numpy==2.4.6",
+    "rank-bm25==0.2.2",
+    "pdfplumber==0.11.11",
+    "networkx==3.6.1",
+    "fastapi==0.168.0",
+    "uvicorn==0.56.0",
+    "mcp==2.3.0",
+    "httpx",
+    "requests",
+    "pyyaml>=6",                          # M1/M8 the platform registries are YAML (common/registry.py; the API reads them)
+    # ---- OpenTelemetry: Module 7, and the Module 8 API emits spans with it (so it is in the core set) ----
+    "opentelemetry-sdk>=1.30",            # M7 OpenTelemetry
+    "opentelemetry-exporter-otlp>=1.30",  # M7 send spans to Jaeger / Grafana / Langfuse
+    "opentelemetry-instrumentation-openai-v2>=2.0b0",      # M7 automatic spans for every Azure OpenAI call
+    # openai-v2 2.4b0 imports opentelemetry.util.genai.instruments, which util-genai 1.2b0 renamed (checked 14 Dec 2026)
+    "opentelemetry-util-genai<1.2",
+    "azure-monitor-opentelemetry-exporter>=1.0.0b61",      # M7 send the same spans to Application Insights (b45 breaks with OTel SDK 1.46)
+]
+# The core set above is what the API (and its Docker image) needs. The tools taught in Modules 3-7 are in the
+# "tools" group below: `uv sync` installs them too (default group); the image leaves them out (--no-default-groups).
+# Two tools run in their OWN environment so this one stays small and conflict-free. Their demo files
+# declare their packages at the top (PEP 723) and `uv run demo <id>` builds that environment on first use:
+#   Docling (M3, pulls PyTorch, ~1.5 GB) | Microsoft GraphRAG (M3)
+# Module 4 agents, workflows and multi-agent orchestration use Microsoft Agent Framework (core set above).
+
+[project.scripts]
+# uv run demo            -> list every demo
+# uv run demo 2.1        -> Module 2, demo 1 (options after the number are passed on)
+demo = "common.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+# Tools taught in the modules (resolved together on 14 Dec 2026). Same pins as requirements-tools.txt.
+tools = [
+    "llama-index-core>=0.14.26",          # M3 LlamaIndex RAG (our own gateway adapter, see common/adapters.py)
+    "neo4j>=6.4",                         # M3 Neo4j graph database driver
+    "ragas>=0.4.4",                       # M5 RAGAS metrics
+    "azure-ai-evaluation>=1.18",          # M5 Microsoft's Azure AI Evaluation SDK (groundedness, relevance, ... judges)
+    "nemoguardrails>=0.25.0",             # M6 NeMo Guardrails
+    "langfuse>=5.3.0",                    # M5 Langfuse experiments, M7 Langfuse tracing and cost (open source)
+    "agent-framework-a2a==1.0.0b261112",  # M4 demo 4.9 A2A (agent-to-agent): host and call a MAF agent over A2A
+]
+# Module 6 demo 4 (Key Vault + Entra ID), Module 3 optional blob sync, OS credential store, rebuilding the PDFs
+extras = ["azure-identity", "azure-keyvault-secrets", "azure-storage-blob", "keyring", "fpdf2"]
+
+[tool.uv]
+default-groups = ["dev", "extras", "tools"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["common", "lab00_setup", "m1_architecture", "m2_models", "m3_rag", "m4_agents", "m5_eval",
+            "m6_security", "m7_ops", "m8_platform"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

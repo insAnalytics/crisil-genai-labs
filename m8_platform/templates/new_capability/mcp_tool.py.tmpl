@@ -1,0 +1,36 @@
+"""Capability {{team}}/{{name}} as an MCP tool, for agents and VS Code Copilot (same code as the REST router).
+
+Test it alone:   python m8_platform/capabilities/{{folder}}/mcp_tool.py --http     -> http://127.0.0.1:8101/mcp
+Publish it: add the tool to m1_architecture/registry/tools.yaml (access read/write, risk low/medium/high) and,
+if other teams may use it, to m8_platform/platform_policy.json (section "tools").
+"""
+import importlib.util
+import os
+import sys
+from pathlib import Path
+
+os.environ.setdefault("LLM_LOG", "off")      # over stdio, stdout carries the MCP protocol: nothing else may print
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(next((p for p in HERE.parents if (p / "common" / "registry.py").exists()), Path.cwd())))
+
+from mcp.server.mcpserver import MCPServer
+
+_spec = importlib.util.spec_from_file_location("{{folder}}_router", HERE / "router.py")
+router = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(router)
+
+server = MCPServer(name="{{team}}-{{name}}", version=router.VERSION,
+                   instructions="{{name}} from team {{team}}. Read-only. Answers carry citations.")
+
+
+@server.tool()
+def {{name_snake}}(company: str, question: str = "") -> dict:
+    """{{name}} for a company (team {{team}}). Returns answer and citations."""
+    return router.run(router.{{Name}}Request(company=company, question=question)).model_dump()
+
+
+if __name__ == "__main__":
+    if "--http" in sys.argv:
+        server.run("streamable-http", host="127.0.0.1", port=8101)
+    else:
+        server.run("stdio")

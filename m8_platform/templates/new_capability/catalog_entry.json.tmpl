@@ -1,0 +1,15 @@
+{
+  "name": "{{name}}",
+  "version": "0.1.0",
+  "owner": "{{team}}",
+  "status": "draft",
+  "interface": "rest+mcp",
+  "entrypoint": "POST /v1/{{team}}/{{name}} ; m8_platform/capabilities/{{folder}}/mcp_tool.py",
+  "purpose": "TODO team {{team}}: one sentence a consuming team understands",
+  "data": "TODO: which data it reads (public filings, internal notes ...) and its data class",
+  "autonomy": "read-only",
+  "release_gate": "pytest m8_platform/capabilities/{{folder}} ; golden set m8_platform/capabilities/{{folder}}/golden_set.jsonl",
+  "tags": ["{{team}}", "TODO-tag"],
+  "eval_scores": {},
+  "used_by": []
+}

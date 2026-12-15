@@ -1,0 +1,5 @@
+# HTTPS in front of Langfuse. Caddy gets and renews a Let's Encrypt certificate for the VM's Azure DNS name by
+# itself (ports 80 and 443 must be open). LANGFUSE_HOST comes from docker-compose.override.yml.
+{$LANGFUSE_HOST} {
+	reverse_proxy langfuse-web:3000
+}

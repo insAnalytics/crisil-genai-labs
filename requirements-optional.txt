@@ -1,0 +1,12 @@
+# Optional extras. Install only for the demos that need them:
+#   pip install -r requirements-optional.txt
+
+# Keyless (Entra ID) sign-in and Key Vault (Module 6, demo 4)
+azure-identity
+azure-keyvault-secrets
+
+# Upload documents to a Storage account (Module 3 optional step)
+azure-storage-blob
+
+# Rebuild the sample PDFs after editing data/source_md (trainer only)
+fpdf2

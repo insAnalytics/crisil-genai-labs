@@ -1,0 +1,19 @@
+# Copy next to Langfuse's official docker-compose.yml: `docker compose` merges this file automatically.
+# Adds Caddy for HTTPS; set LANGFUSE_HOST in .env to the VM's DNS name (e.g. crisil-langfuse-x1.centralindia.cloudapp.azure.com).
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      LANGFUSE_HOST: ${LANGFUSE_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - langfuse-web
+
+volumes:
+  caddy_data:
